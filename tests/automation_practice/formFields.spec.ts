@@ -1,5 +1,5 @@
 import {test, expect} from '@playwright/test';
-import { StringUtils } from '../../src/utils/stringUtils.ts';
+import  StringUtils, { fixedName }  from '../../src/utils/stringUtils.ts';
 
 test.describe.configure({mode: 'parallel'}); 
 
@@ -23,7 +23,7 @@ test('Input fields test', {tag: "@smoke"}, async({ page }) => {
   await page.getByTestId('name-input').clear();
 
   // type the value one by one as emulating user typing - it will not clear the field automatically
-  await page.getByTestId('name-input').type(userFirstName);
+  await page.getByTestId('name-input').type(fixedName);
 
 });
 

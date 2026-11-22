@@ -2,7 +2,7 @@ import { test, expect } from '../../src/custom-fixtures/MergeFixtures.ts';
 
 test.beforeEach(async ({ loginPage }) => {
     await loginPage.goToLoginPage(process.env.TEST_URL || ' ');
-    // await loginPage.login(process.env.EMAIL || ' ', process.env.PASSWORD || '');
+    await loginPage.login(process.env.EMAIL || ' ', process.env.PASSWORD || '');
 });
 
 test('Login into application and verify success', { tag: '@pageFixture' }, async ({ homePage, successMsgTestData }) => {

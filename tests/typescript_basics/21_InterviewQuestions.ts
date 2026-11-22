@@ -305,3 +305,14 @@ console.log('Result after reverse a particular word with special char: ', revers
     return 0;   
  }
  console.log('First occurence occurs at the index of: ', findFirstOccurenceInGivenString('SadbutSad', 'but'));
+
+// ==============================================================================================================================
+function findPermutation(value: string): void {
+
+    for(let i=0; i<=value.length; i++) {
+        for(let j=i+1; j<=value.length; j++) {
+            console.log(value.substring(i, j))
+        }
+    }
+}
+findPermutation('Automation');

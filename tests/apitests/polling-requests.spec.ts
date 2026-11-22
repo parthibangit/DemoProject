@@ -1,5 +1,14 @@
 import { test, expect, request } from '@playwright/test';
 
+test.use({
+
+    extraHTTPHeaders: {
+        'x-api-key': process.env.API_KEY!,
+        'X-Reqres-Env': 'prod',
+        'Content-Type': 'application/json'
+    }
+})
+
 test.only('Polling the request without interval', async ({ request }) => {
 
    await expect.poll(async () => {
@@ -32,9 +41,9 @@ test('Polling the request and return the status', async ({ request }) => {
 
    await expect.poll(async () => {
 
-      const getRecordsResponse = await request.get('https://reqres.in/api/collections/products/records?project_id=39033');
-      responseBodyStatus = getRecordsResponse.status();
-      return responseBodyStatus;
+      const getRecordsResponse = await request.get('https://automationexercise.com/api/productsList');
+      responseBodyStatus = await getRecordsResponse.json();
+      return getRecordsResponse.status();
    }, {
       message: 'Response code not matched...',
       timeout: 30000, // Wait up to 30 seconds

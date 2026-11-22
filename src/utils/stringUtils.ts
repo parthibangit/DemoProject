@@ -1,6 +1,6 @@
 import { faker } from '@faker-js/faker';
 
-export class StringUtils {
+export default class StringUtils {
 
     static firstName(): string {
        return faker.person.firstName();
@@ -13,4 +13,6 @@ export class StringUtils {
     static fullName = (): string =>  faker.person.fullName();
 
 };
+
+export const fixedName = 'Parthiban';
 

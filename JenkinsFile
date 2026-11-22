@@ -9,6 +9,17 @@ pipeline {
     // Every Monday at 8:00 AM: 0 8 * * 1
     // Every 15 minutes: H/15 * * * *
     // cron('TZ=America/New_York 0 14 * * *') // Triggers daily at 2:00 PM EST
+    // Weekdays only at 3pm: 0 15 * * 1-5
+    // pass argument in cron:  parameterizedCron('''0 15 * * 1-5 test_suite=regression''')'
+    // Multiple parameterized cron schedules (requires the Parameterized Scheduler plugin):
+    // triggers {
+    //     parameterizedCron('''
+    //         0 15 * * 1-5 %test_suite=regression
+    //         0 15 * * 1-5 %browser=chrome %environment=qa
+    //     ''')
+    // }
+
+
 
     // triggers {
     //     cron('H * * * *')
@@ -33,7 +44,7 @@ pipeline {
         )
         string(
             name: 'email_recipients',
-            defaultValue: 'sarathipartha04@gmail.com',
+            defaultValue: 'sarathi.partha04@gmail.com',
             description: 'Email recipients for test report (comma-separated)'
         )
     }

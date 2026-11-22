@@ -18,6 +18,7 @@ test('Send get request to fetch product list', async ({ request }) => {
 
     // Fetch and print the headers values
     const responseHeaders = productListResponse.headers();
+    console.log('Headers are : ', responseHeaders);
     console.log('Content type is : ', responseHeaders['content-type']);
     console.log('Server name is : ', responseHeaders['server']);
 

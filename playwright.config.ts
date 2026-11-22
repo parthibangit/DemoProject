@@ -1,7 +1,6 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices, FullConfig } from '@playwright/test';
 import dotenv from 'dotenv';
 import path from 'path';
-import fs from 'fs';
 import { fetchAuthJsonFile } from './src/utils/fileUtils';
 
 
@@ -17,27 +16,13 @@ dotenv.config({
   path: `./environments/${environment}/.env.${environment}`,
 });
 
-
-// Helper function to wipe the directory contents safely
-/** @param {string} dirPath */
-const clearDirectory = (dirPath: string) => {
-  if (fs.existsSync(dirPath)) {
-    fs.rmSync(dirPath, { recursive: true, force: true });
-    console.log(`🧹 Cleared old allure cache at: ${dirPath}`);
-  }
-};
-
-// Define the target report paths
-const paths: readonly string[] = ['reports', 'blob-report', 'downloads']
-paths.forEach(folderPath => {
-  if(!folderPath.includes('tests')) clearDirectory(folderPath);    
-})
-
+const isSharded = process.argv.some((arg) => arg === '--shard' || arg.startsWith('--shard='));
 
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
+  globalSetup: './src/utils/globalSetup.ts',
   testDir: './tests',
   /* Run tests in files in parallel */
   fullyParallel: true,
@@ -50,7 +35,7 @@ export default defineConfig({
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: [
     ['list'],
-    ['blob', {outputFile: `blob-report/blob-${Date.now()}.zip`}],
+    (isSharded ? ['blob', {outputFile: `blob-report/blob-${Date.now()}.zip`}] : ['dot']),
     ['html', {open: 'never'}],
     ['junit', { outputFile: 'test-results/results.xml' }],
     ['allure-playwright', {
@@ -113,7 +98,11 @@ export default defineConfig({
     // },
     {
       name: 'setup',
-      testMatch: /.*\LoginSetup\.ts/,
+      testMatch: /.*\login-setup\.ts/,
+    },
+    {
+      name: 'api-setup',
+      testMatch: /.*\api-setup\.ts/,
     },
     {
       name: 'chrome',
@@ -154,8 +143,10 @@ export default defineConfig({
         httpCredentials: {
           username: 'username',
           password: 'password'
-        }
+        },
+        // storageState: 'jsonFilePath'
       },
+        // dependencies: ['api-setup']
     },
   ],
 

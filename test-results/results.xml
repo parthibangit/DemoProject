@@ -1,6 +1,47 @@
-<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="9.187913999999873">
-<testsuite name="automation_practice\multiLanguage.spec.ts" timestamp="2026-11-07T08:42:37.019Z" hostname="chromium" tests="1" failures="0" skipped="0" time="8.202" errors="0">
-<testcase name="Test multi language" classname="automation_practice\multiLanguage.spec.ts" time="8.202">
+<testsuites id="" name="" tests="1" failures="1" skipped="0" errors="0" time="3.3523189999999596">
+<testsuite name="apitests\api-properties.spec.ts" timestamp="2026-11-19T06:54:26.119Z" hostname="api-tests" tests="1" failures="1" skipped="0" time="2.441" errors="0">
+<testcase name="Verify the property available in response body" classname="apitests\api-properties.spec.ts" time="2.441">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|apitests-api-properties-Ve-35af3--available-in-response-body-api-tests\error-context.md]]
+
+[[ATTACHMENT|apitests-api-properties-Ve-35af3--available-in-response-body-api-tests\trace.zip]]
+]]>
+</system-out>
+<failure message="Given &apos;Blue To&apos; not matching with available value on following path: &apos;[object Object]&apos;" type="expect.toHaveProperty">
+<![CDATA[  [api-tests] › apitests\api-properties.spec.ts:26:5 › Verify the property available in response body 
+
+    Error: Given 'Blue To' not matching with available value on following path: '[object Object]'
+
+    expect(received).toHaveProperty(path, value)
+
+    Expected path: "name"
+
+    Expected value: "Blue To"
+    Received value: "Blue Top"
+
+       at ..\src\utils\assertUtils.ts:14
+
+      12 |
+      13 |     static verifyPropertyExistsWithValue(fieldPath: any, fieldName: string, fieldValue: any) {
+    > 14 |         expect(fieldPath, `Given '${fieldValue}' not matching with available value on following path: '${fieldPath}'`).toHaveProperty(fieldName, fieldValue);
+         |                                                                                                                        ^
+      15 |     };
+      16 | }
+        at Assertion.verifyPropertyExistsWithValue (C:\Users\parthiban_subburam\Desktop\PlaywrightProjects\DemoProject\src\utils\assertUtils.ts:14:120)
+        at C:\Users\parthiban_subburam\Desktop\PlaywrightProjects\DemoProject\tests\apitests\api-properties.spec.ts:47:15
+
+    Error Context: ..\test-results\apitests-api-properties-Ve-35af3--available-in-response-body-api-tests\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\apitests-api-properties-Ve-35af3--available-in-response-body-api-tests\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\apitests-api-properties-Ve-35af3--available-in-response-body-api-tests\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
 </testcase>
 </testsuite>
 </testsuites>

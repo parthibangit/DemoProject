@@ -5,6 +5,7 @@ import { CreateRecordResponseSchema } from '../../src/api-objects/pojo/responsep
 import { test, expect } from '../../src/custom-fixtures/MergeFixtures.ts';
 import { listRecordQueryParam } from '../../src/types/queryParamType.ts';
 import { createRecordPayload } from '../../src/utils/payloadFactoryUtils.ts';
+import Assertion from '../../src/utils/assertUtils';
 
 test.use({
 
@@ -139,6 +140,6 @@ test('Create record and delete it using service', { tag: "@deleteRecord" }, asyn
     const deleteResponse = await recordService.deleteRecord(recordId, queryParam);
 
     // Verify outcome of delete action step
-    expect(deleteResponse.status()).toBe(204);
+    Assertion.verifyStatusCode(deleteResponse, 204);
 });
 
