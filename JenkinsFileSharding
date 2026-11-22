@@ -1,0 +1,190 @@
+pipeline {
+    agent any
+
+    triggers {
+        cron('20 13 * * *')
+    }
+
+    parameters {
+        choice(
+            name: 'environment',
+            choices: ['uat', 'qa'],
+            description: 'Select the environment to run the scripts.'
+        )
+        string(
+            name: 'test_suite',
+            defaultValue: '@regression',
+            description: 'Input the test tag to execute the desired suites/story.'
+        )
+        choice(
+            name: 'browser',
+            choices: ['chromium', 'chrome', 'edge'],
+            description: 'Select the desired browser to execute.'
+        )
+        string(
+            name: 'email_recipients',
+            defaultValue: 'sarathi.partha04@gmail.com',
+            description: 'Email recipients for test report (comma-separated)'
+        )
+    }
+
+    tools {
+        nodejs 'NodeJS'
+    }
+
+    environment {
+        CI = 'true'
+        TOTAL_SHARDS='4'
+        // PLAYWRIGHT_BROWSERS_PATH = "${WORKSPACE}/.cache/ms-playwright"
+
+        POP_UP_URL = 'https://practice-automation.com/popups/'
+        TEST_URL = 'https://automationexercise.com/login'
+        EMAIL = 'sarathipartha04@gmail.com'
+        PASSWORD = 'password'
+        DEMO_VALUE = 'this is uat environment'
+
+        API_KEY = credentials('API_KEY')
+    }
+
+    stages {
+
+        stage('Run Sharded Tests') {
+
+            // Prevents one failing shard from aborting the remaining shards
+            failFast false
+
+            parallel {
+                stage('Shard 1') {
+                    steps {
+                        runShard(1, env.TOTAL_SHARDS.toInteger())
+                    }
+                }
+                stage('Shard 2') {
+                    steps {
+                        runShard(2, env.TOTAL_SHARDS.toInteger())
+                    }
+                }
+                stage('Shard 3') {
+                    steps {
+                        runShard(3, env.TOTAL_SHARDS.toInteger())
+                    }
+                }
+                stage('Shard 4') {
+                    steps {
+                        runShard(4, env.TOTAL_SHARDS.toInteger())
+                    }
+                }
+            }
+        }
+
+        stage('Merge Reports') {
+            steps {
+                script {
+                    // Start with clean report directories so stale data from a previous build is not included.
+                    dir('.') {
+                        if (fileExists('all-blob-reports')) {
+                            dir('all-blob-reports') {
+                                deleteDir()
+                            }
+                        }
+                        if (isUnix()) {
+                            sh 'mkdir -p all-blob-reports allure-results'
+                        } else {
+                            bat 'if not exist all-blob-reports mkdir all-blob-reports'
+                            bat 'if not exist allure-results mkdir allure-results'
+                        }
+                    }
+
+                    dir('all-blob-reports') {
+                        for (int i = 1; i <= env.TOTAL_SHARDS.toInteger(); i++) {
+                            unstash name: "blob-report-${i}"
+                        }
+                    }
+
+                    // Merge Allure results from every shard into one result directory.
+                    dir('allure-results') {
+                        deleteDir()
+                        for (int i = 1; i <= env.TOTAL_SHARDS.toInteger(); i++) {
+                            unstash name: "allure-results-${i}"
+                        }
+                    }
+
+                    // merge blobs into one unified HTML report
+                    if (isUnix()) {
+                        sh 'npx playwright merge-reports --reporter html ./all-blob-reports'
+                    } else {
+                        bat 'npx playwright merge-reports --reporter html ./all-blob-reports'
+                    }
+                }
+            }
+
+        }
+
+    }
+
+    post {
+        always {
+            script {
+                try {
+                    if (isUnix()) {
+                        sh 'npm run allure:generate'
+                    } else {
+                        bat 'npm run allure:generate'
+                    }
+                } catch (err) {
+                    echo "Allure report generation failed: ${err.getMessage()}"
+                    currentBuild.result = 'UNSTABLE'
+                }
+
+                junit(
+                    testResults: 'test-results/results.xml',
+                    allowEmptyResults: false
+                )
+
+                archiveArtifacts artifacts: 'test-results/**/*,reports/allure-report/**', allowEmptyArchive: true
+
+                publishHTML(target: [
+                    allowMissing: true,
+                    alwaysLinkToLastBuild: true,
+                    keepAll: true,
+                    reportDir: 'reports/allure-report',
+                    reportFiles: 'index.html',
+                    reportName: 'Allure Report'
+                ])
+            }
+        }
+    }
+}
+
+// Helper function to execute a shard and stash its output
+
+def runShard(int shardIndex, int totalShards) {
+
+    // checkout to git 
+    checkout scm
+    if (isUnix()) {
+        sh 'npm ci'
+    } else {
+        bat 'npm ci'
+    }
+
+    // Install the necessary browser as per user input
+    def browserToInstall = params.browser == 'edge' ? 'msedge' : params.browser
+    if (isUnix()) {
+        sh "npx playwright install --with-deps ${browserToInstall}"
+    } else {
+        bat "npx playwright install --with-deps ${browserToInstall}"
+    }
+
+    catchError(buildResult: 'Failure', stageResult: 'Failure') {
+        if (isUnix()) {
+            sh "npm run test:${params.environment} -- --grep '${params.test_suite}' --project=${params.browser} --shard=${shardIndex}/${totalShards}"
+        } else {
+            bat "npm run test:${params.environment} -- --grep \"${params.test_suite}\" --project=${params.browser} --shard=${shardIndex}/${totalShards}"
+        }
+    }
+
+    dir('blob-report') {
+        stash name: "blob-report-${shardIndex}", includes: '**/*'
+    }
+}
