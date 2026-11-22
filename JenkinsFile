@@ -21,9 +21,9 @@ pipeline {
 
 
 
-    // triggers {
-    //     cron('H * * * *')
-    // }
+    triggers {
+        cron('20 13 * * *')
+    }
 
     parameters {
         // Creates a dropdown selection in the Jenkins UI
@@ -34,7 +34,7 @@ pipeline {
         )
         string(
             name: 'test_suite', 
-            defaultValue: '@smoke',
+            defaultValue: '@regression',
             description: 'Input the test tag to execute the desired suites/story.'
         )
         choice(
