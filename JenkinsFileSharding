@@ -48,6 +48,28 @@ pipeline {
 
     stages {
 
+        stage('Prepare') {
+            steps {
+                checkout scm
+                script {
+                    if (isUnix()) {
+                        sh 'npm ci'
+                    } else {
+                        bat 'npm ci'
+                    }
+
+                    def browserToInstall =
+                        params.browser == 'edge' ? 'msedge' : params.browser
+
+                    if (isUnix()) {
+                        sh "npx playwright install --with-deps ${browserToInstall}"
+                    } else {
+                        bat "npx playwright install --with-deps ${browserToInstall}"
+                    }
+                }
+            }
+        } 
+
         stage('Run Sharded Tests') {
 
             // Prevents one failing shard from aborting the remaining shards
@@ -159,22 +181,6 @@ pipeline {
 // Helper function to execute a shard and stash its output
 
 def runShard(int shardIndex, int totalShards) {
-
-    // checkout to git 
-    checkout scm
-    if (isUnix()) {
-        sh 'npm ci'
-    } else {
-        bat 'npm ci'
-    }
-
-    // Install the necessary browser as per user input
-    def browserToInstall = params.browser == 'edge' ? 'msedge' : params.browser
-    if (isUnix()) {
-        sh "npx playwright install --with-deps ${browserToInstall}"
-    } else {
-        bat "npx playwright install --with-deps ${browserToInstall}"
-    }
 
     catchError(buildResult: 'Failure', stageResult: 'Failure') {
         if (isUnix()) {
