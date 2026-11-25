@@ -9,6 +9,9 @@ test.describe('Wait for URL, Load State, Selector, and navigation', () => {
 
     await page.goto('https://practice-automation.com/form-fields/');
 
+    // static timeout - Not recommeneded to use
+    page.waitForTimeout(5000);
+
     // Waits for the main frame to navigate to the given URL.
     await page.waitForURL('**/form-fields.html');
 
@@ -18,8 +21,8 @@ test.describe('Wait for URL, Load State, Selector, and navigation', () => {
     // we can pass values as 'visible', 'hidden', 'attached' and  'detached'
     await page.waitForSelector('name-input', {state:'visible', timeout: 6000});
 
-    // we can pass values as 'load', 'domcontentloaded', and 'networkidle'
-    // await page.waitForNavigation('load');
+    // This below method got deprecated
+    // await page.waitForNavigation('');
     
 });
 

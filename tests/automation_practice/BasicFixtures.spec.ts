@@ -15,7 +15,7 @@ test.describe('Login to application - Postive flow', async() => {
        await browser.close();
    })
 
-    test('Basic test 2', async({browser: Browser, context: BrowserContext, page: Page, browserName, isMobile}) => {
+   test('Basic test 2', async({browser: Browser, context: BrowserContext, page: Page, browserName, isMobile}) => {
 
        // browser - It holds the browser instance
        // context - It holds a isolated browser context. It won't share cookies/cache with other browser contexts
@@ -35,7 +35,7 @@ test.describe('Login to application - Postive flow', async() => {
        const contextTwo = await browser.newContext({
         locale: 'in-IN',
         permissions: ['geolocation'],
-        timezoneId: 'India/Chennai'
+        // timezoneId: 'India/Kolkata'
        });
        await contextTwo.storageState({path: ''});
 

@@ -58,7 +58,7 @@ test('Drop down selection', async({ page }) => {
   // Select the value by index 
   await page.getByTestId('automation').selectOption({index: 0});
 
-  // De-Select the value by index 
+  // De-Select the value
   await page.getByTestId('automation').selectOption('');
 
   // Select multi values in drop down
@@ -144,4 +144,22 @@ test('Key press events', async({page}) => {
   await page.keyboard.press('Control+A');
 
 });
+
+test('Fetch the inputted or inner text value', async({page}) => {
+
+  const userFirstName: string = StringUtils.firstName();
+
+  await page.goto('https://practice-automation.com/form-fields/');
+
+  //Fill the input field - fill method automatically clear the input field
+  await page.getByTestId('name-input').fill(userFirstName);
+
+  // Fetch the inputted value
+  const inputtedValue = await page.getByTestId('name-input').inputValue();
+  console.log('Inputted value is: ', inputtedValue)
+
+  // Use innerText() to read visible, rendered text inside an element. It is not for input values;
+  const innerValue = await page.getByTestId('drink1').innerText();
+  console.log('Inner text is: ', innerValue)
+})
 

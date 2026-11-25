@@ -59,3 +59,28 @@ test('basic assertion types', { tag: '@assert' }, async({ page }) => {
     await expect(submitButton, 'Submit button is not enabled in web page...').toHaveClass('submitbutton');
     await expect(submitButton, 'Submit button is not enabled in web page...').toContainClass('submitButton')
 });
+
+test('Verify page title', async({page}) => {
+
+    await page.goto('https://practice-automation.com/form-fields/');
+
+    // to verify title of the page
+    await expect(page).toHaveTitle('Form Fields | Practice Automation');
+
+    // Fetch the tile and compare the value
+    const pageTitle = await page.title();
+    expect(pageTitle).toBe('Form Fields | Practice Automation')
+})
+
+test('Verify the page URL', async({page}) => {
+
+    await page.goto('https://practice-automation.com/form-fields/');
+
+    // to verify URL of the page
+    await expect(page).toHaveURL('https://practice-automation.com/form-fields/')
+
+    // Fetch the tile and compare the value
+    const pageUrl = page.url()
+    expect(pageUrl).toContain('/form-fields/')
+})
+    
