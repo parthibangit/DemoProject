@@ -1,11 +1,14 @@
 import {test, expect} from '@playwright/test';
 import Assertion from '../../src/utils/assertUtils';
+import createRecordsJson from '../../src/api-objects/requestbody/CreateRecords.json';
 
 test.use({
 
     ignoreHTTPSErrors: true,
     extraHTTPHeaders: {
-
+        'x-api-key': process.env.API_KEY || ' ',
+        'X-Reqres-Env': 'prod',
+        'Content-Type': 'application/json'
     }
 });
 
@@ -45,4 +48,19 @@ test('Verify the property available in response body', async({request}) => {
 
     // Using framework ready assertion
     Assertion.verifyPropertyExistsWithValue(response.products[0], 'name', 'Blue To');
+});
+
+test('Remove the field from request body and send the request', {tag: "@create"}, async ({ request }) => {
+
+    // Using destructure pattern we can remove the field from json object
+    const { data: { name, ...recordjsonPayload } } = createRecordsJson;
+    console.log('name field removed from payload', recordjsonPayload)
+
+    const recordsResponse = await request.post('https://reqres.in/api/collections/products/records?project_id=39033',
+        { data: createRecordsJson}
+    );
+
+    // If payload does not have any required field, we should receive 400 from server
+    expect(recordsResponse.status()).toBe(400);
+
 });

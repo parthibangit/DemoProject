@@ -18,6 +18,9 @@ test.use({
 
 test('Create a record using json file and fetch it again', { annotation: { type: 'story', description: 'RE-6182' }, tag: "@create" }, async ({ request }) => {
 
+    const { data: { name, ...recordjsonPayload } } = createRecordsJson;
+    console.log('name field removed from payload', recordjsonPayload)
+
     const recordsResponse = await request.post('https://reqres.in/api/collections/products/records?project_id=39033',
         {
             headers: {
